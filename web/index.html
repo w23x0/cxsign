@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbfbfc" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101216" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>签到</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><rect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%234f8cff%22/><path d=%22M4.2 8.4l2.7 2.7 4.9-5.5%22 stroke=%22%23fff%22 stroke-width=%222%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+<link rel="stylesheet" href="/style.css?v=14">
+</head>
+<body>
+
+<section id="viewLogin" class="view">
+  <div class="login-box">
+    <h1>登录</h1>
+    <label class="section-label" for="token">访问口令</label>
+    <div class="group login-fields">
+      <div class="token-row"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg#key"></use></svg><input id="token" type="password" placeholder="输入访问口令" autocomplete="current-password" autocapitalize="off"></div>
+      <button class="btn action-row" id="loginBtn"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg#enter"></use></svg>进入</button>
+    </div>
+    <p id="loginMsg" class="form-msg err"></p>
+  </div>
+</section>
+
+<section id="viewMain" class="view">
+  <div class="wrap">
+    <header class="topbar">
+      <h1 class="brand">签到</h1>
+      <div class="right">
+        <span id="who" class="who"></span>
+        <button id="adminBtn" class="btn small ghost hidden">管理</button>
+        <button id="logoutBtn" class="btn small ghost">退出</button>
+      </div>
+    </header>
+
+    <section class="home-section" id="accCard">
+      <div class="card-head">
+        <h2>账号 <span id="accSelHint" class="count"></span></h2>
+        <div class="head-btns">
+          <button id="shareBtn" class="btn small ghost">请人帮忙</button>
+          <button id="selAllBtn" class="btn small ghost">全选</button>
+        </div>
+      </div>
+      <div class="group account-group">
+        <div id="accounts"></div>
+        <div class="acc-add">
+          <button id="accAddToggle" class="btn small ghost block">+ 添加账号</button>
+          <form id="accAddForm" class="hidden">
+            <input id="newPhone" type="tel" inputmode="numeric" autocomplete="off" placeholder="学习通手机号">
+            <input id="newPassword" type="password" placeholder="学习通密码">
+            <button id="addBtn" type="submit" class="btn primary block">登录并添加</button>
+            <button id="accAddCancel" type="button" class="btn ghost small" style="margin-top:8px">收起</button>
+            <p id="addMsg" class="form-msg muted"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section" id="signSection">
+      <h2 class="section-label">签到方式</h2>
+      <button class="btn scan-entry" id="scanBtn">
+        <span class="scan-mark"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg?v=2#qr"></use></svg></span>
+        <span>扫码签到</span>
+        <svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg?v=2#arrow"></use></svg>
+      </button>
+      <div class="group">
+        <div id="kindGrid">
+          <button class="btn action-row" data-kind="general"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg#check"></use></svg>普通签到</button>
+          <button class="btn action-row" data-kind="location"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg#pin"></use></svg>位置签到</button>
+          <button class="btn action-row" data-kind="photo"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg#camera"></use></svg>拍照签到</button>
+          <button class="btn action-row" data-kind="code"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg#code"></use></svg>签到码</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="jobHost"></div>
+
+    <section class="home-section" id="historySection">
+      <div class="card-head">
+        <h2>最近记录</h2>
+        <button id="eventsRefreshBtn" class="btn small ghost">刷新</button>
+      </div>
+      <div class="group event-group" id="events"></div>
+    </section>
+  </div>
+</section>
+
+<div id="scanView" class="scanview hidden">
+  <div class="scan-top">
+    <h2 id="scanTitle" class="scan-title">扫码签到</h2>
+    <button id="scanClose" class="sheet-x" aria-label="关闭扫码"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg?v=2#close"></use></svg></button>
+  </div>
+  <div class="scan-stage">
+    <video id="video" playsinline muted autoplay></video>
+    <div id="scanFrame" class="scan-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div id="scanHint" class="scan-hint"></div>
+    <div id="scanRecovery" class="scan-recovery hidden">
+      <svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg?v=2#camera"></use></svg>
+      <p id="scanCameraHelp"></p>
+      <button type="button" id="scanRetryBtn" class="btn primary" aria-describedby="scanCameraHelp">重新打开摄像头</button>
+    </div>
+    <div id="scanDone" class="scan-done">
+      <div class="in">
+        <div id="doneIcon" class="circ ok">✓</div>
+        <div id="doneTitle" class="tt">全部签到成功</div>
+        <div id="doneSub" class="sub"></div>
+      </div>
+    </div>
+  </div>
+  <div class="scan-ctl">
+    <div id="scanProg" class="scan-prog hidden"></div>
+    <div id="scanStatus" class="scan-status run" role="status">
+      <span class="sd"></span>
+      <span id="scanStatusTxt" class="txt">正在启动摄像头…</span>
+      <span id="scanStatusCnt" class="cnt"></span>
+    </div>
+    <div class="scan-btns">
+      <button id="scanShotBtn" class="btn"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg?v=2#camera"></use></svg>拍照识别</button>
+      <button id="scanAlbumBtn" class="btn"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg?v=2#album"></use></svg>相册识别</button>
+      <button id="scanTorchBtn" class="btn"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg?v=2#torch"></use></svg>手电筒</button>
+      <button id="scanLensBtn" class="btn hidden"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg?v=2#lens"></use></svg><span id="lensLabel">镜头</span></button>
+    </div>
+    <div class="scan-zoom">
+      <span id="zoomLabel" class="lb">1.0x</span>
+      <input id="zoom" aria-label="取景倍率" type="range" min="1" max="4" step="0.1" value="1">
+    </div>
+  </div>
+  <canvas id="scanCanvas" class="hidden"></canvas>
+</div>
+
+<div id="sheetMask" class="mask hidden"></div>
+<div id="sheet" class="sheet hidden">
+  <div class="sheet-head">
+    <button id="sheetBack" class="back hidden">‹ 返回</button>
+    <div id="sheetTitle" class="tt"></div>
+    <button id="sheetClose" class="sheet-x">✕</button>
+  </div>
+  <div id="sheetBody" class="sheet-body"></div>
+</div>
+
+<div id="capSheet" class="sheet hidden">
+  <div class="sheet-head">
+    <div id="capTitle" class="tt">需要完成滑块验证</div>
+    <button id="capClose" class="sheet-x">✕</button>
+  </div>
+  <div id="capList" class="sheet-body"></div>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="box">
+    <div id="modalTitle" class="mt"></div>
+    <div id="modalBody" class="md"></div>
+    <div id="modalInputHost"></div>
+    <div class="mrow">
+      <button id="modalCancel" class="btn ghost">取消</button>
+      <button id="modalOk" class="btn primary">确定</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<input id="faceInput" type="file" accept="image/*" class="hidden">
+<input id="photoInput" type="file" accept="image/*" class="hidden">
+<script src="/app.js?v=14" defer></script>
+</body>
+</html>

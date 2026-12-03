@@ -1,0 +1,9 @@
+[Unit]
+Description=cxsign 健康检查定时器
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=15min
+
+[Install]
+WantedBy=timers.target

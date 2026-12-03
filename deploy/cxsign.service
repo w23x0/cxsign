@@ -1,0 +1,27 @@
+[Unit]
+Description=cxsign service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cxsign
+Group=cxsign
+WorkingDirectory=/opt/cxsign
+Environment=CXSIGN_HOME=/opt/cxsign
+Environment=CXSIGN_HOST=127.0.0.1
+Environment=CXSIGN_PORT=8000
+Environment=CXSIGN_COOKIE_SECURE=1
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=-/opt/cxsign/.env
+ExecStart=/opt/cxsign/run.sh
+Restart=always
+RestartSec=3
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/opt/cxsign/data
+
+[Install]
+WantedBy=multi-user.target

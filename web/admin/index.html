@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1015" media="(prefers-color-scheme: dark)">
+<title>管理平台</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><rect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%234f8cff%22/><path d=%22M4.2 8.4l2.7 2.7 4.9-5.5%22 stroke=%22%23fff%22 stroke-width=%222%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/></svg>">
+<link rel="stylesheet" href="/style.css?v=14">
+<link rel="stylesheet" href="/admin/admin.css?v=4">
+</head>
+<body>
+
+<section id="viewLogin" class="view">
+  <div class="login-box">
+    <h1>管理平台</h1>
+    <label class="section-label" for="token">管理员访问口令</label>
+    <div class="group login-fields">
+      <div class="token-row"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg#key"></use></svg><input id="token" type="password" placeholder="输入管理员访问口令" autocomplete="current-password" autocapitalize="off"></div>
+      <button class="btn action-row" id="loginBtn"><svg class="ui-icon" aria-hidden="true"><use href="/interface-icons.svg#enter"></use></svg>进入管理台</button>
+    </div>
+    <p id="loginMsg" class="form-msg err"></p>
+    <p class="login-tip muted small">首次初始化的管理员口令保存在 <code>data/tokens.txt</code>，也可运行 <code>tools/make_admin.py</code> 创建。</p>
+  </div>
+</section>
+
+<section id="viewMain" class="view">
+  <div class="wrap">
+    <header class="topbar">
+      <h1 class="brand">管理平台</h1>
+      <div class="right">
+        <span id="who" class="who"></span>
+        <button id="userBtn" class="btn small ghost">签到页</button>
+        <button id="logoutBtn" class="btn small ghost">退出</button>
+      </div>
+    </header>
+
+    <div class="stats-grid" id="stats">
+      <div class="stat"><div class="n" id="stUsers">–</div><div class="l">使用人（活跃/总）</div></div>
+      <div class="stat"><div class="n" id="stAccounts">–</div><div class="l">学习通账号</div></div>
+      <div class="stat"><div class="n" id="stToday">–</div><div class="l">今日操作（成功/总）</div></div>
+      <div class="stat"><div class="n" id="stPool">–</div><div class="l">滑块题池</div></div>
+    </div>
+
+    <section class="home-section">
+      <div class="card-head">
+        <h2>运行状态</h2>
+        <div class="head-btns">
+          <button id="selfTestBtn" class="btn small ghost">检查连通</button>
+          <button id="webhookTestBtn" class="btn small ghost">测试推送</button>
+        </div>
+      </div>
+      <div class="group sys-group">
+        <div id="sysTags" class="sys-tags"></div>
+        <div id="sysResult" class="sys-res hidden"></div>
+      </div>
+    </section>
+
+    <section class="home-section">
+      <div class="card-head">
+        <h2>使用人 <span id="personCount" class="count"></span></h2>
+        <button id="newBtn" class="btn small ghost">＋ 新建</button>
+      </div>
+      <div class="group">
+        <form id="newForm" class="new-form hidden">
+          <div class="new-row">
+            <input id="newName" type="text" placeholder="名字（如：张三）">
+            <select id="newRole">
+              <option value="user">普通用户</option>
+              <option value="admin">管理员</option>
+            </select>
+          </div>
+          <div class="new-row2">
+            <button id="newGo" type="submit" class="btn primary small">创建并生成口令</button>
+            <button id="newCancel" type="button" class="btn ghost small">取消</button>
+          </div>
+          <p id="newMsg" class="form-msg err"></p>
+        </form>
+        <div id="persons"></div>
+      </div>
+    </section>
+
+    <section class="home-section">
+      <div class="card-head">
+        <h2>全站动态</h2>
+        <button id="refreshBtn" class="btn small ghost">刷新</button>
+      </div>
+      <div class="ev-filters">
+        <div class="chip-row" id="evOkChips">
+          <button type="button" class="chip on" data-ok="">全部</button>
+          <button type="button" class="chip" data-ok="0">仅看失败</button>
+        </div>
+        <div class="ev-selects">
+          <select id="evKindFilter" aria-label="按类型筛选">
+            <option value="">全部类型</option>
+            <option value="qr">扫码</option>
+            <option value="location">位置</option>
+            <option value="photo">拍照</option>
+            <option value="code">签到码</option>
+            <option value="general">普通</option>
+            <option value="qr_help">代签·扫码</option>
+            <option value="login">登录</option>
+            <option value="share">帮忙链接</option>
+            <option value="admin">管理操作</option>
+          </select>
+          <select id="evPersonFilter" aria-label="按使用人筛选">
+            <option value="">全部使用人</option>
+          </select>
+        </div>
+      </div>
+      <div class="group event-group" id="events"></div>
+    </section>
+  </div>
+</section>
+
+<div id="sheetMask" class="mask hidden"></div>
+<div id="detail" class="sheet hidden">
+  <div class="sheet-head">
+    <div id="detailTitle" class="tt"></div>
+    <button id="detailClose" class="sheet-x">✕</button>
+  </div>
+  <div class="sheet-body" id="detailBody"></div>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="box">
+    <div id="modalTitle" class="mt"></div>
+    <div id="modalBody" class="md"></div>
+    <div id="modalInputHost"></div>
+    <div class="mrow">
+      <button id="modalCancel" class="btn ghost">取消</button>
+      <button id="modalOk" class="btn primary">确定</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<script src="/admin/app.js?v=5" defer></script>
+</body>
+</html>
